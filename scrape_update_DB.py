@@ -121,6 +121,32 @@ TRAD_DB_STATS={
     'pip': "non attribué",
     'rv': "non attribué",
 }   
+
+#lors d'une maj du site on est passé des tags comme dans elt_filtre à directement des nombres, il faut donc adapter le dict 
+raw_elt_tags_to_id={
+    1 : 1, #terre
+    2 : 2, #feu
+    3 : 3, #eau 
+    4 : 4, #air
+    5 : 8, #pp
+    6 : 22, #po
+    7 : 7, #ini
+    8 : 6, #crit
+    9 : 21, #invo
+    10 : 20, #soin
+    11 : 9, #sagesse
+    12 : 10, #pods
+    13 : 19, #tank
+    14 : 11, #PvP
+    15 : 12, #PvM
+    16 : 13, #ret pa
+    17 : 14, #ret pm
+    18 : 15, #esq pa
+    19 : 16, #esq pm
+    20 : 17, #re pou
+    21 : 18, #re cri
+    22 : 5, #dopou
+}
 elt_filtre={
     "terre" : "ter"
     ,"feu" : "feu"
@@ -147,6 +173,7 @@ elt_filtre={
     # ,'domelee' : 'dm'
     # ,'dosort' : 'ds'
 }
+
 raw_elt_to_id={
     elt_filtre['terre']      : 1,
     elt_filtre['feu']        : 2,
@@ -718,7 +745,7 @@ if __name__ == "__main__":
 
 
     for biblio_id,dossier_id,dossier_name,jeu in biblio_to_scrape:
-        print(f"Scraping bibli : {custom_biblio[biblio_id]["-1"]["alias"][-1]} | dossier : {dossier_name} | jeu : {jeu}")
+        print(f"Scraping bibli : {custom_biblio[biblio_id]['-1']['alias'][-1]} | dossier : {dossier_name} | jeu : {jeu}")
         taille=page_maxsize
         i=1
         temp_stuff_liste=[]
@@ -783,7 +810,7 @@ if __name__ == "__main__":
                         "Invo": stuff_base_info["Invo"],
                         "Lvl" : stuff_base_info["Lvl"],
                         "classes": stuff["allowed_classes"],
-                        "elements": [ raw_elt_to_id[elt_raw] for elt_raw in stuff["tags"]],
+                        "elements": [ raw_elt_tags_to_id[elt_raw] for elt_raw in stuff["tags"] if elt_raw!=6 ], #6=PO on ignore ce filtre car inutilisé
                         "bibli_id": biblio_id,
                         "bibli_name": bibli_name,
                         "dossier_id" : temp_dossier_id,
@@ -808,7 +835,7 @@ if __name__ == "__main__":
         nbstuffstrouvés=len(temp_stuff_liste)
         if nbstuffstrouvés<1001 and not err_flag: #do not add to the DB biblio that are bigger than 1000 stuff
             stuff_liste=stuff_liste+temp_stuff_liste
-            print(f"Scraping {custom_biblio[biblio_id]["-1"]["alias"][-1]} ok, {nbstuffstrouvés} stuffs trouvés")
+            print(f"Scraping {custom_biblio[biblio_id]['-1']['alias'][-1]} ok, {nbstuffstrouvés} stuffs trouvés")
         elif nbstuffstrouvés>=1001:
             print(f"Erreur scraping, trop de stuffs dans la biblio : {nbstuffstrouvés} trouvés")
         elif err_flag:
